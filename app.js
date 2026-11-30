@@ -701,13 +701,11 @@ function share(){
         }
       });
     }else{
-      // Android/browser does not support sharing files: save the PDF and open WhatsApp.
+      // File sharing is unavailable in this browser: download only.
+      // Do not open WhatsApp with a misleading "attached bill" text message.
       doc.save(fileName);
       $("status").textContent=
-        "PDF download ho gayi. WhatsApp khol raha hai; chat mein Document se PDF attach karein.";
-      window.location.href="https://wa.me/?text="+encodeURIComponent(
-        "DARYAEE ENTERPRISES bill PDF downloaded. Please find the attached bill."
-      );
+        "PDF download ho gayi. WhatsApp chat mein Attachment > Document se Downloads folder ki PDF attach karein.";
     }
   }catch(error){
     console.error(error);
