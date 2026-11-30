@@ -434,9 +434,17 @@ function createBillPDF(b){
   const left=14,right=196;
   let y=18;
 
+  // Match the approved DARYAEE app colour theme in the PDF.
+  doc.setFillColor(214,211,209);
+  doc.rect(0,0,210,297,"F");
+  doc.setFillColor(122,48,56);
+  doc.rect(0,0,210,44,"F");
+
   function checkPage(height=10){
     if(y+height>275){
       doc.addPage();
+      doc.setFillColor(214,211,209);
+      doc.rect(0,0,210,297,"F");
       y=20;
     }
   }
@@ -463,17 +471,18 @@ function createBillPDF(b){
     }
   }
 
-  doc.setTextColor(55,57,60);
+  doc.setTextColor(212,175,55);
   doc.setFont("helvetica","bold");
   doc.setFontSize(19);
   addText(settings.businessName,textLeft,y);
 
   y+=8;
+  doc.setTextColor(251,245,183);
   doc.setFontSize(11);
   addText(settings.tagline,textLeft,y);
 
   y+=7;
-  doc.setTextColor(60,60,60);
+  doc.setTextColor(251,245,183);
   doc.setFont("helvetica","normal");
   doc.setFontSize(9);
 
@@ -492,10 +501,12 @@ function createBillPDF(b){
   doc.line(left,y,right,y);
 
   y+=10;
-  doc.setTextColor(55,57,60);
+  doc.setFillColor(8,43,76);
+  doc.roundedRect(left,y-7,182,11,2,2,"F");
+  doc.setTextColor(251,245,183);
   doc.setFont("helvetica","bold");
   doc.setFontSize(14);
-  addText("BILL",left,y);
+  addText("BILL",left+4,y);
 
   y+=9;
   doc.setTextColor(40,40,40);
@@ -516,7 +527,7 @@ function createBillPDF(b){
 
   const xNo=14,xMaterial=27,xQty=112,xUnit=130,xRate=151,xAmount=194;
 
-  doc.setFillColor(55,57,60);
+  doc.setFillColor(8,43,76);
   doc.rect(left,y-5,182,9,"F");
   doc.setTextColor(255,255,255);
   doc.setFont("helvetica","bold");
@@ -585,7 +596,7 @@ function createBillPDF(b){
   addText("Other Charges: INR "+Number(b.otherCharges||0).toFixed(2),right,y,{align:"right"});
 
   y+=9;
-  doc.setFillColor(55,57,60);
+  doc.setFillColor(8,43,76);
   doc.rect(105,y-6,91,11,"F");
 
   doc.setTextColor(255,255,255);
@@ -634,8 +645,11 @@ function createBillPDF(b){
   checkPage(10);
   doc.setFont("helvetica","normal");
   doc.setFontSize(9);
-  doc.setTextColor(100,100,100);
-  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",left,y);
+  doc.setFillColor(122,48,56);
+  doc.rect(0, y-7, 210, 16, "F");
+  doc.setTextColor(251,245,183);
+  doc.setFont("helvetica","bold");
+  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",105,y+2,{align:"center"});
 
   return doc;
 }
