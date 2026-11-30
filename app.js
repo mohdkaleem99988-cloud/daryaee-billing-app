@@ -594,11 +594,12 @@ function createBillPDF(b){
   ensureSpace(14);
   doc.setFillColor(...colors.navy);
   doc.setDrawColor(...colors.gold);
-  doc.roundedRect(75,y-1,121,11,1.5,1.5,"FD");
+  doc.roundedRect(left,y-1,width,11,1.5,1.5,"FD");
   doc.setTextColor(...colors.pale);
   doc.setFont("helvetica","bold");
   doc.setFontSize(11);
-  text("GRAND TOTAL: ₹"+total.toFixed(2),192,y+6.3,{align:"right"});
+  text("GRAND TOTAL",left+4,y+6.3);
+  text("₹"+total.toFixed(2),right-4,y+6.3,{align:"right"});
   y+=16;
   amountLine("Advance Paid","₹"+advance.toFixed(2));
   amountLine("Balance Due","₹"+balance.toFixed(2),true);
