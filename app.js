@@ -222,8 +222,8 @@ function getBillCalculation(subtotal){
   const gstRateValue=$("gstRate").value;
   const customGst=Number($("customGst").value)||0;
   const gstRate=gstRateValue==="CUSTOM"?customGst:Number(gstRateValue);
-  const gstAmount=gstMode==="ON"?subtotal*gstRate/100:0;
-  const otherCharges=$("chargesToggle").checked
+  const gstAmount=gstMode==="ON"&&getSettings().billGstMaster!==false?subtotal*gstRate/100:0;
+  const otherCharges=$("chargesToggle").checked&&getSettings().billChargesMaster!==false
     ?Math.max(0,Number($("otherCharges").value)||0)
     :0;
   const total=subtotal+gstAmount+otherCharges;
