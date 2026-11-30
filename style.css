@@ -501,3 +501,8 @@ th{background:linear-gradient(45deg,#082B4C 0%,#164D75 48%,#B4232F 100%)!importa
 
 /* Header text: dark gold on the existing navy-blue header */
 .top .brand-info h1,.top .brand-info p,.top .header-label{color:#8A6626!important;-webkit-text-fill-color:#8A6626!important;}
+
+
+/* Header: stone grey background with dark-gold text */
+.top{background:#D6D3D1!important;color:#8A6626!important}
+.top h1,.top p,.top b,.top strong,.top span,.top a,.top .brand-info *,.top .brand *{color:#8A6626!important;-webkit-text-fill-color:#8A6626!important;background:none!important}
