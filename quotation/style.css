@@ -21,3 +21,8 @@ th{background:linear-gradient(45deg,#082B4C 0%,#164D75 48%,#B4232F 100%)!importa
 
 /* Header text: dark gold on the existing navy-blue header */
 .top h1,.top p,.top b,.top .head-actions span,.top .mark{color:#8A6626!important;-webkit-text-fill-color:#8A6626!important;}
+
+
+/* Header: stone grey background with dark-gold text */
+.top{background:#D6D3D1!important;color:#8A6626!important}
+.top h1,.top p,.top b,.top strong,.top span,.top a,.top .brand *,.top .head-actions *,.top .mark{color:#8A6626!important;-webkit-text-fill-color:#8A6626!important;background:none!important}
