@@ -382,6 +382,7 @@ function loadBill(id){
 
   calculate();
   $("status").textContent="Saved bill opened.";
+  $("billNo").closest(".panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 /* PDF LIBRARY WITH BACKUP SOURCE */
