@@ -668,9 +668,13 @@ function share(){
         }
       });
     }else{
+      // Android/browser does not support sharing files: save the PDF and open WhatsApp.
       doc.save(fileName);
       $("status").textContent=
-        "PDF download ho gayi. WhatsApp mein Document se attach karein.";
+        "PDF download ho gayi. WhatsApp khol raha hai; chat mein Document se PDF attach karein.";
+      window.location.href="https://wa.me/?text="+encodeURIComponent(
+        "DARYAEE ENTERPRISES bill PDF downloaded. Please find the attached bill."
+      );
     }
   }catch(error){
     console.error(error);
@@ -745,7 +749,38 @@ $("saveBill").addEventListener("click",save);
 $("printBill").addEventListener("click",()=>{
   const b=save();
   if(!b)return;
-  window.print();
+
+  // Open a tab immediately while the tap is active, then load the generated PDF.
+  const preview=window.open("about:blank","_blank");
+  const showPdf=()=>{
+    try{
+      const doc=createBillPDF(b);
+      const blob=doc.output("blob");
+      const url=URL.createObjectURL(blob);
+      if(preview&&!preview.closed){
+        preview.location.href=url;
+        $("status").textContent="PDF preview khul gaya. Wahan se Print ya Download karein.";
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }else{
+        doc.save((b.billNo||"DARYAEE-Bill")+".pdf");
+        $("status").textContent="PDF download ho gayi.";
+      }
+    }catch(error){
+      console.error(error);
+      if(preview&&!preview.closed)preview.close();
+      $("status").textContent="PDF nahi khul payi. Dobara try karein.";
+    }
+  };
+
+  if(window.jspdf)showPdf();
+  else{
+    $("status").textContent="PDF library load ho rahi hai...";
+    loadJsPDF().then(showPdf).catch(error=>{
+      console.error(error);
+      if(preview&&!preview.closed)preview.close();
+      $("status").textContent="PDF library load nahi hui. Internet check karein.";
+    });
+  }
 });
 
 $("shareBill").addEventListener("click",share);
