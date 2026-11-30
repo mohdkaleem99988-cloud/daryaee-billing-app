@@ -482,3 +482,5 @@ button:hover {
 @media(max-width:650px){.optional-controls{display:grid;grid-template-columns:1fr;gap:9px}}
 
 .master-panel{border-top:3px solid var(--gold)}.master-note{font-size:12px;color:var(--muted)}.master-toggles{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}.master-toggles label{display:flex;align-items:center;gap:7px;font-weight:600}.master-toggles input{width:auto;accent-color:var(--gold)}
+
+.top{background:linear-gradient(135deg,#26282b,#1d1f21)}.footer{background:#26282b}
