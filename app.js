@@ -512,7 +512,10 @@ function createBillPDF(b){
     doc.text(lines,left,y);
     y+=lines.length*4.5+1.5;
   }
-  function pdfMoney(value){\n    return "Rs. "+Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});\n  }\n  function amountLine(label,value,bold=false){
+  function pdfMoney(value){
+    return "Rs. "+Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function amountLine(label,value,bold=false){
     ensureSpace(7);
     doc.setTextColor(...colors.ink);
     doc.setFont("helvetica",bold?"bold":"normal");
