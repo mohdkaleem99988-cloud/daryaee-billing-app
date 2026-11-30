@@ -125,7 +125,6 @@ function applyMasterSettings(){
   $("gstMode").closest(".summary-row").hidden=!$("billGstMaster").checked;
   $("gstRate").closest(".summary-row").hidden=!$("billGstMaster").checked;
   $("gstAmount").closest(".summary-row").hidden=!$("billGstMaster").checked;
-  $("optionalDetailsPanel").querySelector('[for="labourToggle"]')?.closest("label");
   $("labourToggle").closest("label").hidden=!$("billLabourMaster").checked;
   $("chargesToggle").closest("label").hidden=!$("billChargesMaster").checked;
   $("termsToggle").closest("label").hidden=!$("billTermsMaster").checked;
@@ -177,6 +176,8 @@ function addRow(item={}){
   `;
 
   $("itemsBody").appendChild(tr);
+  const masterSettings=getSettings();
+  if(masterSettings.billUnitMaster===false)tr.querySelector(".unit").disabled=true;
 
   tr.querySelectorAll(".qty,.rate").forEach(el=>
     el.addEventListener("input",calculate)
