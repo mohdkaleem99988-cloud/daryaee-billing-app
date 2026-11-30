@@ -561,6 +561,8 @@ function createBillPDF(b){
   );
 
   y+=7;
+  addText("Labour Total: INR "+Number(b.labourTotal||0).toFixed(2),right,y,{align:"right"});
+  y+=7;
   addText("Other Charges: INR "+Number(b.otherCharges||0).toFixed(2),right,y,{align:"right"});
 
   y+=9;
