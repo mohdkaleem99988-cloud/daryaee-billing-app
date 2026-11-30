@@ -108,7 +108,8 @@ function saveSettings(){
   saveSettingsData(settings);
   updateBusinessDisplay();
 
-  $("status").textContent="Business settings successfully saved.";\n  fillMasterSettings();
+  $("status").textContent="Business settings successfully saved.";
+  fillMasterSettings();
   closeSettings();
 }
 
@@ -698,7 +699,8 @@ function newBill(){
 
 /* BUTTON EVENTS */
 
-$("settingsBtn").addEventListener("click",openSettings);\n$("saveBillMaster").addEventListener("click",saveBillMasterSettings);
+$("settingsBtn").addEventListener("click",openSettings);
+$("saveBillMaster").addEventListener("click",saveBillMasterSettings);
 $("closeSettings").addEventListener("click",closeSettings);
 $("saveSettings").addEventListener("click",saveSettings);
 
