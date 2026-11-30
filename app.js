@@ -642,14 +642,25 @@ function createBillPDF(b){
   }
 
   y+=8;
-  checkPage(10);
-  doc.setFont("helvetica","normal");
-  doc.setFontSize(9);
+  // Full Thank You footer matching the Quotation PDF.
+  checkPage(34);
   doc.setFillColor(122,48,56);
-  doc.rect(0, y-7, 210, 16, "F");
-  doc.setTextColor(251,245,183);
+  doc.rect(0,y-5,210,30,"F");
+
+  doc.setTextColor(212,175,55);
   doc.setFont("helvetica","bold");
-  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",105,y+2,{align:"center"});
+  doc.setFontSize(9);
+  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",105,y+1,{align:"center"});
+
+  doc.setTextColor(251,245,183);
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(8);
+  addText("Your Trust Inspires Us to Deliver Excellence.",105,y+7,{align:"center"});
+  addText("Together, We Power a Better Tomorrow.",105,y+12,{align:"center"});
+  doc.setFont("helvetica","italic");
+  addText("Powering Your Life...",105,y+17,{align:"center"});
+  doc.setFont("helvetica","normal");
+  addText("Electrical Contractor · "+settings.primaryPhone+" | "+settings.secondaryPhone,105,y+22,{align:"center"});
 
   return doc;
 }
