@@ -1,5 +1,5 @@
 
-const CACHE = "daryaee-billing-v8";
+const CACHE = "daryaee-billing-v9";
 
 const FILES = [
   "./",
