@@ -95,6 +95,7 @@ function closeSettings(){
 
 function saveSettings(){
   const settings={
+    ...getSettings(),
     businessName:$("businessNameSetting").value.trim()||DEFAULT_SETTINGS.businessName,
     tagline:$("businessTaglineSetting").value.trim()||DEFAULT_SETTINGS.tagline,
     primaryPhone:$("primaryPhoneSetting").value.trim(),
@@ -107,11 +108,45 @@ function saveSettings(){
   saveSettingsData(settings);
   updateBusinessDisplay();
 
-  $("status").textContent="Business settings successfully saved.";
+  $("status").textContent="Business settings successfully saved.";\n  fillMasterSettings();
   closeSettings();
 }
 
-/* ITEM ROWS */
+function fillMasterSettings(){
+  const s=getSettings();
+  $("billGstMaster").checked=s.billGstMaster!==false;
+  $("billLabourMaster").checked=s.billLabourMaster!==false;
+  $("billChargesMaster").checked=s.billChargesMaster!==false;
+  $("billTermsMaster").checked=s.billTermsMaster!==false;
+  $("billUnitMaster").checked=s.billUnitMaster!==false;
+  applyMasterSettings();
+}
+function applyMasterSettings(){
+  $("gstMode").closest(".summary-row").hidden=!$("billGstMaster").checked;
+  $("gstRate").closest(".summary-row").hidden=!$("billGstMaster").checked;
+  $("gstAmount").closest(".summary-row").hidden=!$("billGstMaster").checked;
+  $("optionalDetailsPanel").querySelector('[for="labourToggle"]')?.closest("label");
+  $("labourToggle").closest("label").hidden=!$("billLabourMaster").checked;
+  $("chargesToggle").closest("label").hidden=!$("billChargesMaster").checked;
+  $("termsToggle").closest("label").hidden=!$("billTermsMaster").checked;
+  $("labourDetailsWrap").hidden=!$("billLabourMaster").checked||!$("labourToggle").checked;
+  $("otherChargesWrap").hidden=!$("billChargesMaster").checked||!$("chargesToggle").checked;
+  $("paymentTermsWrap").hidden=!$("billTermsMaster").checked||!$("termsToggle").checked;
+  document.querySelectorAll("#itemsBody .unit").forEach(e=>e.disabled=!$("billUnitMaster").checked);
+}
+function saveBillMasterSettings(){
+  const s=getSettings();
+  s.billGstMaster=$("billGstMaster").checked;
+  s.billLabourMaster=$("billLabourMaster").checked;
+  s.billChargesMaster=$("billChargesMaster").checked;
+  s.billTermsMaster=$("billTermsMaster").checked;
+  s.billUnitMaster=$("billUnitMaster").checked;
+  saveSettingsData(s);
+  applyMasterSettings();
+  calculate();
+  $("status").textContent="Billing Master Settings saved. Saved bills are unchanged.";
+}
+\n/* ITEM ROWS */
 
 function addRow(item={}){
   const tr=document.createElement("tr");
@@ -662,7 +697,7 @@ function newBill(){
 
 /* BUTTON EVENTS */
 
-$("settingsBtn").addEventListener("click",openSettings);
+$("settingsBtn").addEventListener("click",openSettings);\n$("saveBillMaster").addEventListener("click",saveBillMasterSettings);
 $("closeSettings").addEventListener("click",closeSettings);
 $("saveSettings").addEventListener("click",saveSettings);
 
@@ -673,9 +708,9 @@ $("advancePaid").addEventListener("input",calculate);
 $("otherCharges").addEventListener("input",calculate);
 
 function updateOptionalVisibility(){
-  $("labourDetailsWrap").hidden=!$("labourToggle").checked;
-  $("otherChargesWrap").hidden=!$("chargesToggle").checked;
-  $("paymentTermsWrap").hidden=!$("termsToggle").checked;
+  $("labourDetailsWrap").hidden=!$("billLabourMaster").checked||!$("labourToggle").checked;
+  $("otherChargesWrap").hidden=!$("billChargesMaster").checked||!$("chargesToggle").checked;
+  $("paymentTermsWrap").hidden=!$("billTermsMaster").checked||!$("termsToggle").checked;
 }
 ["labourToggle","chargesToggle","termsToggle"].forEach(id=>{
   $(id).addEventListener("change",()=>{
