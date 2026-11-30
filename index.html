@@ -144,9 +144,8 @@
       <label class="toggle-option"><input type="checkbox" id="termsToggle"> Payment Terms</label>
     </div>
     <div id="labourDetailsWrap" class="optional-field" hidden>
-      <label>Labour Details
-        <textarea id="labourDetails" placeholder="Enter labour work details"></textarea>
-      </label>
+      <div class="section-heading"><h3>Labour Details</h3><button type="button" id="addLabourRow" class="secondary-btn">+ Add Labour</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Labour Description</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th><th>Remove</th></tr></thead><tbody id="labourItemsBody"></tbody></table></div>
     </div>
     <div id="otherChargesWrap" class="optional-field" hidden>
       <label>Other Charges (₹)
