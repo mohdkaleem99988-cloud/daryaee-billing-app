@@ -483,4 +483,4 @@ button:hover {
 
 .master-panel{border-top:3px solid var(--gold)}.master-note{font-size:12px;color:var(--muted)}.master-toggles{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}.master-toggles label{display:flex;align-items:center;gap:7px;font-weight:600}.master-toggles input{width:auto;accent-color:var(--gold)}
 
-.top{background:linear-gradient(135deg,#171819,#111213)}.footer{background:#171819}
+.top{background:linear-gradient(135deg,#8f8f8d,#8f8f8d);color:#c9a653}.brand-info h1,.brand-info p{color:#c9a653}.footer{background:#8f8f8d;color:#c9a653}.footer strong,.footer a{color:#c9a653}
