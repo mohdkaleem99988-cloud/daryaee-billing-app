@@ -146,7 +146,7 @@ function saveBillMasterSettings(){
   calculate();
   $("status").textContent="Billing Master Settings saved. Saved bills are unchanged.";
 }
-\n/* ITEM ROWS */
+/* ITEM ROWS */
 
 function addRow(item={}){
   const tr=document.createElement("tr");
