@@ -148,6 +148,15 @@ function saveBillMasterSettings(){
 }
 /* ITEM ROWS */
 
+function addLabourRow(item={}){
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input class="labour-desc" placeholder="e.g. Wiring Labour" value="${escapeHtml(item.description||"")}"></td><td><input class="labour-qty" type="number" min="0" step="any" value="${item.qty??1}"></td><td><input class="labour-rate" type="number" min="0" step="any" value="${item.rate??0}"></td><td class="labour-amount">${money((Number(item.qty)||0)*(Number(item.rate)||0))}</td><td><button type="button" class="remove">×</button></td>`;
+  $("labourItemsBody").appendChild(tr);
+  tr.querySelectorAll(".labour-qty,.labour-rate,.labour-desc").forEach(e=>e.addEventListener("input",calculate));
+  tr.querySelector(".remove").addEventListener("click",()=>{tr.remove();calculate()});calculate();
+}
+function labourRows(){return [...$("labourItemsBody").children].map(tr=>({description:tr.querySelector(".labour-desc").value.trim(),qty:Number(tr.querySelector(".labour-qty").value)||0,rate:Number(tr.querySelector(".labour-rate").value)||0}));}
+
 function addRow(item={}){
   const tr=document.createElement("tr");
   const idx=$("itemsBody").children.length+1;
@@ -227,11 +236,12 @@ function getBillCalculation(subtotal){
   const otherCharges=$("chargesToggle").checked&&getSettings().billChargesMaster!==false
     ?Math.max(0,Number($("otherCharges").value)||0)
     :0;
-  const total=subtotal+gstAmount+otherCharges;
+  const labourTotal=$("labourToggle").checked&&getSettings().billLabourMaster!==false?labourRows().reduce((sum,x)=>sum+x.qty*x.rate,0):0;
+  const total=subtotal+gstAmount+otherCharges+labourTotal;
   const advancePaid=Math.max(0,Number($("advancePaid").value)||0);
 
   return{
-    gstMode,gstRate,customGst,gstAmount,otherCharges,total,advancePaid,
+    gstMode,gstRate,customGst,gstAmount,otherCharges,labourTotal,total,advancePaid,
     balanceDue:total-advancePaid
   };
 }
@@ -248,6 +258,7 @@ function calculate(){
   });
 
   const bill=getBillCalculation(subtotal);
+  $("labourTotalAmount").textContent=money(bill.labourTotal||0);
 
   $("subTotal").textContent=money(subtotal);
   $("gstAmount").textContent=money(bill.gstAmount);
@@ -271,7 +282,9 @@ function collect(){
     customerPhone:$("customerPhone").value.trim(),
     customerAddress:$("customerAddress").value.trim(),
     labourEnabled:$("labourToggle").checked,
-    labourDetails:$("labourDetails").value.trim(),
+    labourDetails:"",
+    labourItems:labourRows(),
+    labourTotal:getBillCalculation(subtotal).labourTotal,
     chargesEnabled:$("chargesToggle").checked,
     otherCharges:$("chargesToggle").checked
       ?Math.max(0,Number($("otherCharges").value)||0)
@@ -347,7 +360,8 @@ function loadBill(id){
   $("customerPhone").value=b.customerPhone;
   $("customerAddress").value=b.customerAddress;
   $("labourToggle").checked=Boolean(b.labourEnabled??b.labourDetails);
-  $("labourDetails").value=b.labourDetails||"";
+  $("labourItemsBody").innerHTML="";
+  (b.labourItems||(b.labourDetails?[{description:b.labourDetails,qty:1,rate:0}]:[])).forEach(addLabourRow);
   $("chargesToggle").checked=Boolean(b.chargesEnabled??(Number(b.otherCharges)>0));
   $("otherCharges").value=Number(b.otherCharges)||0;
   $("termsToggle").checked=Boolean(b.termsEnabled??b.paymentTerms);
@@ -570,7 +584,7 @@ function createBillPDF(b){
   addText("Balance Due: INR "+balance.toFixed(2),right,y,{align:"right"});
 
   y+=12;
-  if(b.labourEnabled&&b.labourDetails){
+  if(b.labourEnabled&&(b.labourItems||[]).length){
     checkPage(18);
     doc.setTextColor(55,57,60);
     doc.setFont("helvetica","bold");
@@ -578,10 +592,8 @@ function createBillPDF(b){
     addText("LABOUR DETAILS",left,y);
     y+=6;
     doc.setFont("helvetica","normal");
-    const labourLines=doc.splitTextToSize(b.labourDetails,180);
-    checkPage(labourLines.length*5+5);
-    doc.text(labourLines,left,y);
-    y+=labourLines.length*5+5;
+    (b.labourItems||[]).forEach(item=>{const line=`${item.description||"Labour"} | Qty: ${item.qty||0} | Rate: INR ${Number(item.rate||0).toFixed(2)} | Amount: INR ${(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)}`;const lines=doc.splitTextToSize(line,180);checkPage(lines.length*5+4);doc.text(lines,left,y);y+=lines.length*5+4;});
+    addText("Labour Total: INR "+Number(b.labourTotal||0).toFixed(2),right,y,{align:"right"});y+=7;
   }
   if(b.termsEnabled&&b.paymentTerms){
     checkPage(18);
@@ -677,7 +689,8 @@ function newBill(){
   $("customerPhone").value="";
   $("customerAddress").value="";
   $("labourToggle").checked=false;
-  $("labourDetails").value="";
+  $("labourItemsBody").innerHTML="";
+  addLabourRow();
   $("chargesToggle").checked=false;
   $("otherCharges").value="0";
   $("termsToggle").checked=false;
@@ -723,6 +736,7 @@ function updateOptionalVisibility(){
 });
 
 $("addRow").addEventListener("click",()=>addRow());
+$("addLabourRow").addEventListener("click",()=>addLabourRow());
 $("saveBill").addEventListener("click",save);
 
 $("printBill").addEventListener("click",()=>{
