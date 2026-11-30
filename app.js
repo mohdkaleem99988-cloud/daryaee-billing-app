@@ -426,37 +426,110 @@ function loadJsPDF(){
 /* PDF GENERATION */
 
 function createBillPDF(b){
-  const doc=new window.jspdf.jsPDF({
-    orientation:"portrait",unit:"mm",format:"a4"
-  });
-
+  const doc=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
   const settings=getSettings();
-  const left=14,right=196;
-  let y=18;
+  const pageW=210,pageH=297,left=14,right=196,width=182;
+  const colors={grey:[214,211,209],maroon:[122,48,56],gold:[212,175,55],pale:[251,245,183],navy:[8,43,76],ink:[52,54,56],white:[255,255,255]};
+  let y=14;
 
-  // Match the approved DARYAEE app colour theme in the PDF.
-  doc.setFillColor(214,211,209);
-  doc.rect(0,0,210,297,"F");
-  doc.setFillColor(122,48,56);
-  doc.rect(0,0,210,44,"F");
-
-  function checkPage(height=10){
-    if(y+height>275){
-      doc.addPage();
-      doc.setFillColor(214,211,209);
-      doc.rect(0,0,210,297,"F");
-      y=20;
+  function pageBackground(){
+    doc.setFillColor(...colors.grey);
+    doc.rect(0,0,pageW,pageH,"F");
+  }
+  function addPage(){
+    doc.addPage();
+    pageBackground();
+    y=16;
+  }
+  function ensureSpace(height){
+    if(y+height>276)addPage();
+  }
+  function text(value,x,yy,opts={}){
+    doc.text(String(value??"-"),x,yy,opts);
+  }
+  function wrapped(value,maxWidth,fontSize=10){
+    doc.setFontSize(fontSize);
+    return doc.splitTextToSize(String(value??"-"),maxWidth);
+  }
+  function sectionHeading(label){
+    ensureSpace(16);
+    doc.setFillColor(...colors.navy);
+    doc.setDrawColor(...colors.gold);
+    doc.setLineWidth(.35);
+    doc.roundedRect(left,y,width,10,1.5,1.5,"FD");
+    doc.setTextColor(...colors.pale);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    text(label,left+4,y+6.7);
+    y+=15;
+  }
+  function tableHeader(labels,widths){
+    doc.setFillColor(...colors.navy);
+    doc.setDrawColor(...colors.gold);
+    doc.setLineWidth(.25);
+    let x=left;
+    labels.forEach((label,i)=>{
+      doc.rect(x,y,widths[i],9,"FD");
+      doc.setTextColor(...colors.pale);
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(8);
+      text(label,x+widths[i]/2,y+5.9,{align:"center"});
+      x+=widths[i];
+    });
+    y+=9;
+  }
+  function drawTableRow(values,widths,alignments=[]){
+    const cellLines=values.map((value,i)=>wrapped(value,widths[i]-3,8));
+    const rowH=Math.max(9,...cellLines.map(lines=>lines.length*4+4));
+    if(y+rowH>276){
+      addPage();
+      tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],[12,65,18,20,30,37]);
     }
+    let x=left;
+    values.forEach((value,i)=>{
+      doc.setDrawColor(...colors.gold);
+      doc.setLineWidth(.2);
+      doc.setFillColor(...colors.white);
+      doc.rect(x,y,widths[i],rowH,"FD");
+      doc.setTextColor(...colors.ink);
+      doc.setFont("helvetica","normal");
+      doc.setFontSize(8);
+      const lines=cellLines[i];
+      const align=alignments[i]||"left";
+      const tx=align==="right"?x+widths[i]-2:align==="center"?x+widths[i]/2:x+2;
+      doc.text(lines,tx,y+4.5,{align});
+      x+=widths[i];
+    });
+    y+=rowH;
+  }
+  function labelValue(label,value){
+    const line=label+": "+String(value??"-");
+    const lines=wrapped(line,width,9);
+    ensureSpace(lines.length*4.5+2);
+    doc.setTextColor(...colors.ink);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.text(lines,left,y);
+    y+=lines.length*4.5+1.5;
+  }
+  function amountLine(label,value,bold=false){
+    ensureSpace(7);
+    doc.setTextColor(...colors.ink);
+    doc.setFont("helvetica",bold?"bold":"normal");
+    doc.setFontSize(9.5);
+    text(label+": "+value,right,y,{align:"right"});
+    y+=6;
   }
 
-  function addText(t,x,yy,options={}){
-    doc.text(String(t??"-"),x,yy,options);
-  }
+  // Quotation-matched page and company header.
+  pageBackground();
+  doc.setFillColor(...colors.maroon);
+  doc.rect(left,y,width,40,"F");
+  doc.setDrawColor(...colors.gold);
+  doc.setLineWidth(1.1);
+  doc.line(left,y+40,right,y+40);
 
-  // Add the same golden emblem used in the Billing app header.
-  // Convert WEBP to PNG because jsPDF reliably embeds PNG/JPEG data.
   const logo=document.querySelector(".brand-logo");
-  const textLeft=left+32;
   if(logo&&logo.complete&&logo.naturalWidth){
     try{
       const canvas=document.createElement("canvas");
@@ -464,207 +537,124 @@ function createBillPDF(b){
       canvas.height=logo.naturalHeight;
       const ctx=canvas.getContext("2d");
       ctx.drawImage(logo,0,0);
-      const logoPng=canvas.toDataURL("image/png");
-      doc.addImage(logoPng,"PNG",left,y-10,25,25);
+      doc.addImage(canvas.toDataURL("image/png"),"PNG",left+4,y+4,27,27);
     }catch(error){
       console.warn("Bill PDF logo could not be embedded:",error);
     }
   }
 
-  doc.setTextColor(212,175,55);
+  const headerX=left+36;
+  doc.setTextColor(...colors.gold);
   doc.setFont("helvetica","bold");
-  doc.setFontSize(19);
-  addText(settings.businessName,textLeft,y);
-
-  y+=8;
-  doc.setTextColor(251,245,183);
-  doc.setFontSize(11);
-  addText(settings.tagline,textLeft,y);
-
-  y+=7;
-  doc.setTextColor(251,245,183);
-  doc.setFont("helvetica","normal");
-  doc.setFontSize(9);
-
-  addText(
-    "Primary: "+settings.primaryPhone+
-    " | Secondary: "+settings.secondaryPhone,
-    textLeft,y
-  );
-
-  y+=5;
-  addText("Email: "+settings.email,textLeft,y);
-
-  y+=7;
-  doc.setDrawColor(190,150,65);
-  doc.setLineWidth(.8);
-  doc.line(left,y,right,y);
-
-  y+=10;
-  doc.setFillColor(8,43,76);
-  doc.roundedRect(left,y-7,182,11,2,2,"F");
-  doc.setTextColor(251,245,183);
+  doc.setFontSize(18);
+  text(settings.businessName,headerX,y+12);
+  doc.setTextColor(...colors.pale);
   doc.setFont("helvetica","bold");
-  doc.setFontSize(14);
-  addText("BILL",left+4,y);
-
-  y+=9;
-  doc.setTextColor(40,40,40);
+  doc.setFontSize(9.5);
+  text(settings.tagline||"Electrical Contractor",headerX,y+19);
   doc.setFont("helvetica","normal");
-  doc.setFontSize(10);
+  doc.setFontSize(8.5);
+  text("Primary: "+settings.primaryPhone+"  |  Secondary: "+settings.secondaryPhone,headerX,y+26);
+  text(settings.email,headerX,y+32);
+  y+=49;
 
-  addText("Bill Number: "+b.billNo,left,y);y+=6;
-  addText("Bill Date: "+b.billDate,left,y);y+=6;
-  addText("Customer: "+b.customerName,left,y);y+=6;
-  addText("Mobile: "+(b.customerPhone||"-"),left,y);y+=6;
+  sectionHeading("BILL "+(b.billNo||""));
+  labelValue("Date",b.billDate);
+  labelValue("Customer",b.customerName);
+  labelValue("Mobile",b.customerPhone||"-");
+  labelValue("Address",b.customerAddress||"-");
+  y+=3;
 
-  const addressLines=doc.splitTextToSize(
-    "Address: "+(b.customerAddress||"-"),180
-  );
-
-  doc.text(addressLines,left,y);
-  y+=addressLines.length*5+6;
-
-  const xNo=14,xMaterial=27,xQty=112,xUnit=130,xRate=151,xAmount=194;
-
-  doc.setFillColor(8,43,76);
-  doc.rect(left,y-5,182,9,"F");
-  doc.setTextColor(255,255,255);
-  doc.setFont("helvetica","bold");
-  doc.setFontSize(8);
-
-  addText("S.No",xNo,y);
-  addText("Material",xMaterial,y);
-  addText("Qty",xQty,y);
-  addText("Unit",xUnit,y);
-  addText("Rate",xRate,y);
-  addText("Amount",xAmount,y,{align:"right"});
-
-  y+=9;
-  doc.setTextColor(40,40,40);
-  doc.setFont("helvetica","normal");
-  doc.setFontSize(8);
-
+  sectionHeading("ITEMS & SERVICES");
+  const colWidths=[12,65,18,20,30,37];
+  tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],colWidths);
   (b.items||[]).forEach((item,index)=>{
-    const lines=doc.splitTextToSize(String(item.name||"-"),78);
-    const height=Math.max(7,lines.length*4.5);
-
-    checkPage(height+5);
-
-    addText(index+1,xNo,y);
-    doc.text(lines,xMaterial,y);
-    addText(item.qty||0,xQty,y);
-    addText(item.unit||"-",xUnit,y);
-    addText(Number(item.rate||0).toFixed(2),xRate,y);
-
-    addText(
-      (Number(item.qty||0)*Number(item.rate||0)).toFixed(2),
-      xAmount,y,{align:"right"}
-    );
-
-    y+=height;
-    doc.setDrawColor(220,220,220);
-    doc.line(left,y-2,right,y-2);
-    y+=3;
+    drawTableRow([
+      String(index+1),
+      item.name||"-",
+      String(item.qty??0),
+      item.unit||"-",
+      "₹"+Number(item.rate||0).toFixed(2),
+      "₹"+(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)
+    ],colWidths,["center","left","center","center","right","right"]);
   });
-
-  y+=5;
-  checkPage(55);
 
   const subtotal=Number(b.subtotal||0);
   const gstAmount=Number(b.gstAmount||0);
   const total=Number(b.total||0);
   const advance=Number(b.advancePaid||0);
-  const balance=Number(b.balanceDue||0);
+  const balance=Number(b.balanceDue??(total-advance));
+  y+=8;
+  ensureSpace(43);
+  amountLine("Subtotal","₹"+subtotal.toFixed(2));
+  amountLine("GST ("+(b.gstMode==="ON"?b.gstRate+"%":"OFF")+")","₹"+gstAmount.toFixed(2));
+  amountLine("Labour Total","₹"+Number(b.labourTotal||0).toFixed(2));
+  amountLine("Other Charges","₹"+Number(b.otherCharges||0).toFixed(2));
 
-  doc.setTextColor(50,50,50);
-  doc.setFont("helvetica","normal");
-  doc.setFontSize(10);
-
-  addText("Subtotal: INR "+subtotal.toFixed(2),right,y,{align:"right"});
-  y+=7;
-
-  addText(
-    "GST ("+(b.gstMode==="ON"?b.gstRate+"%":"OFF")+
-    "): INR "+gstAmount.toFixed(2),
-    right,y,{align:"right"}
-  );
-
-  y+=7;
-  addText("Labour Total: INR "+Number(b.labourTotal||0).toFixed(2),right,y,{align:"right"});
-  y+=7;
-  addText("Other Charges: INR "+Number(b.otherCharges||0).toFixed(2),right,y,{align:"right"});
-
-  y+=9;
-  doc.setFillColor(8,43,76);
-  doc.rect(105,y-6,91,11,"F");
-
-  doc.setTextColor(255,255,255);
+  ensureSpace(14);
+  doc.setFillColor(...colors.navy);
+  doc.setDrawColor(...colors.gold);
+  doc.roundedRect(75,y-1,121,11,1.5,1.5,"FD");
+  doc.setTextColor(...colors.pale);
   doc.setFont("helvetica","bold");
   doc.setFontSize(11);
+  text("GRAND TOTAL: ₹"+total.toFixed(2),192,y+6.3,{align:"right"});
+  y+=16;
+  amountLine("Advance Paid","₹"+advance.toFixed(2));
+  amountLine("Balance Due","₹"+balance.toFixed(2),true);
 
-  addText("GRAND TOTAL: INR "+total.toFixed(2),193,y+1,{align:"right"});
-
-  y+=13;
-  doc.setTextColor(50,50,50);
-  doc.setFontSize(10);
-
-  addText("Advance Paid: INR "+advance.toFixed(2),right,y,{align:"right"});
-  y+=7;
-
-  doc.setFont("helvetica","bold");
-  addText("Balance Due: INR "+balance.toFixed(2),right,y,{align:"right"});
-
-  y+=12;
   if(b.labourEnabled&&(b.labourItems||[]).length){
-    checkPage(18);
-    doc.setTextColor(55,57,60);
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(10);
-    addText("LABOUR DETAILS",left,y);
-    y+=6;
-    doc.setFont("helvetica","normal");
-    (b.labourItems||[]).forEach(item=>{const line=`${item.description||"Labour"} | Qty: ${item.qty||0} | Rate: INR ${Number(item.rate||0).toFixed(2)} | Amount: INR ${(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)}`;const lines=doc.splitTextToSize(line,180);checkPage(lines.length*5+4);doc.text(lines,left,y);y+=lines.length*5+4;});
-    addText("Labour Total: INR "+Number(b.labourTotal||0).toFixed(2),right,y,{align:"right"});y+=7;
+    y+=5;
+    sectionHeading("LABOUR DETAILS");
+    const labourWidths=[82,25,35,40];
+    tableHeader(["Description","Qty","Rate","Amount"],labourWidths);
+    (b.labourItems||[]).forEach(item=>{
+      drawTableRow([
+        item.description||"Labour",
+        String(item.qty??0),
+        "₹"+Number(item.rate||0).toFixed(2),
+        "₹"+(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)
+      ],labourWidths,["left","center","right","right"]);
+    });
   }
+
   if(b.termsEnabled&&b.paymentTerms){
-    checkPage(18);
-    doc.setTextColor(55,57,60);
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(10);
-    addText("PAYMENT TERMS",left,y);
-    y+=6;
+    y+=5;
+    sectionHeading("PAYMENT TERMS");
+    const lines=wrapped(b.paymentTerms,width,9);
+    ensureSpace(lines.length*4.5+4);
+    doc.setTextColor(...colors.ink);
     doc.setFont("helvetica","normal");
-    const termsLines=doc.splitTextToSize(b.paymentTerms,180);
-    checkPage(termsLines.length*5+5);
-    doc.text(termsLines,left,y);
-    y+=termsLines.length*5+5;
+    doc.setFontSize(9);
+    doc.text(lines,left,y);
+    y+=lines.length*4.5+4;
   }
 
+  // Same maroon / gold / pale-gold Thank You panel as Quotation.
+  const footerHeight=31;
+  if(y+footerHeight+8>pageH-14)addPage();
   y+=8;
-  // Full Thank You footer matching the Quotation PDF.
-  checkPage(34);
-  doc.setFillColor(122,48,56);
-  doc.rect(0,y-5,210,30,"F");
-
-  doc.setTextColor(212,175,55);
+  doc.setFillColor(...colors.maroon);
+  doc.rect(left,y,width,footerHeight,"F");
+  doc.setDrawColor(...colors.gold);
+  doc.setLineWidth(1);
+  doc.line(left,y,right,y);
+  doc.setTextColor(...colors.gold);
   doc.setFont("helvetica","bold");
   doc.setFontSize(9);
-  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",105,y+1,{align:"center"});
-
-  doc.setTextColor(251,245,183);
+  text("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",105,y+8,{align:"center"});
+  doc.setTextColor(...colors.pale);
   doc.setFont("helvetica","normal");
   doc.setFontSize(8);
-  addText("Your Trust Inspires Us to Deliver Excellence.",105,y+7,{align:"center"});
-  addText("Together, We Power a Better Tomorrow.",105,y+12,{align:"center"});
+  text("Your Trust Inspires Us to Deliver Excellence.",105,y+14,{align:"center"});
+  text("Together, We Power a Better Tomorrow.",105,y+19,{align:"center"});
   doc.setFont("helvetica","italic");
-  addText("Powering Your Life...",105,y+17,{align:"center"});
+  text("Powering Your Life...",105,y+24,{align:"center"});
   doc.setFont("helvetica","normal");
-  addText("Electrical Contractor · "+settings.primaryPhone+" | "+settings.secondaryPhone,105,y+22,{align:"center"});
+  text("Electrical Contractor · "+settings.primaryPhone+" | "+settings.secondaryPhone,105,y+29,{align:"center"});
 
   return doc;
 }
-
 /* WHATSAPP SHARE */
 
 function share(){
