@@ -120,6 +120,33 @@
     </div>
   </section>
 
+  <section class="panel" id="optionalDetailsPanel">
+    <div class="section-heading">
+      <h2>ADDITIONAL DETAILS (OPTIONAL)</h2>
+      <span class="section-tag">ON / OFF</span>
+    </div>
+    <div class="optional-controls">
+      <label class="toggle-option"><input type="checkbox" id="labourToggle"> Labour Details</label>
+      <label class="toggle-option"><input type="checkbox" id="chargesToggle"> Other Charges</label>
+      <label class="toggle-option"><input type="checkbox" id="termsToggle"> Payment Terms</label>
+    </div>
+    <div id="labourDetailsWrap" class="optional-field" hidden>
+      <label>Labour Details
+        <textarea id="labourDetails" placeholder="Enter labour work details"></textarea>
+      </label>
+    </div>
+    <div id="otherChargesWrap" class="optional-field" hidden>
+      <label>Other Charges (₹)
+        <input type="number" id="otherCharges" min="0" step="0.01" value="0">
+      </label>
+    </div>
+    <div id="paymentTermsWrap" class="optional-field" hidden>
+      <label>Payment Terms
+        <textarea id="paymentTerms" placeholder="Enter payment terms"></textarea>
+      </label>
+    </div>
+  </section>
+
   <section class="panel">
     <div class="section-heading">
       <h2>BILL SUMMARY</h2>
@@ -154,6 +181,10 @@
       <div class="summary-row">
         <span>GST Amount</span>
         <strong id="gstAmount">₹0.00</strong>
+      </div>
+      <div class="summary-row">
+        <span>Other Charges</span>
+        <strong id="otherChargesAmount">₹0.00</strong>
       </div>
       <div class="summary-row grand-total">
         <span>Grand Total</span>
@@ -196,6 +227,10 @@
 <footer class="footer">
   <strong id="footerBusinessName">DARYAEE ENTERPRISES</strong>
   <p>Electrical Contractor</p>
+  <p>THANK YOU FOR CHOOSING DARYAEE ENTERPRISES</p>
+  <p>Your Trust Inspires Us to Deliver Excellence.</p>
+  <p>Together, We Power a Better Tomorrow.</p>
+  <p>Powering Your Life...</p>
   <p>8795322256 | 9696566701</p>
   <a href="mailto:mohdkaleem99988@gmail.com">mohdkaleem99988@gmail.com</a>
 </footer>
