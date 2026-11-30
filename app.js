@@ -428,9 +428,9 @@ function loadJsPDF(){
 function createBillPDF(b){
   const doc=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
   const settings=getSettings();
-  const pageW=210,pageH=297,left=14,right=196,width=182;
+  const pageW=210,pageH=297,left=5,right=205,width=200;
   const colors={grey:[214,211,209],maroon:[122,48,56],gold:[212,175,55],pale:[251,245,183],navy:[8,43,76],ink:[52,54,56],white:[255,255,255]};
-  let y=14;
+  let y=6;
 
   function pageBackground(){
     doc.setFillColor(...colors.grey);
@@ -439,10 +439,10 @@ function createBillPDF(b){
   function addPage(){
     doc.addPage();
     pageBackground();
-    y=16;
+    y=8;
   }
   function ensureSpace(height){
-    if(y+height>276)addPage();
+    if(y+height>291)addPage();
   }
   function text(value,x,yy,opts={}){
     doc.text(String(value??"-"),x,yy,opts);
@@ -481,9 +481,9 @@ function createBillPDF(b){
   function drawTableRow(values,widths,alignments=[]){
     const cellLines=values.map((value,i)=>wrapped(value,widths[i]-3,8));
     const rowH=Math.max(9,...cellLines.map(lines=>lines.length*4+4));
-    if(y+rowH>276){
+    if(y+rowH>291){
       addPage();
-      tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],[10,72,16,18,30,36]);
+      tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],[10,82,18,20,32,38]);
     }
     let x=left;
     values.forEach((value,i)=>{
@@ -569,7 +569,7 @@ function createBillPDF(b){
   y+=3;
 
   sectionHeading("ITEMS & SERVICES");
-  const colWidths=[10,72,16,18,30,36];
+  const colWidths=[10,82,18,20,32,38];
   tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],colWidths);
   (b.items||[]).forEach((item,index)=>{
     drawTableRow([
@@ -610,7 +610,7 @@ function createBillPDF(b){
   if(b.labourEnabled&&(b.labourItems||[]).length){
     y+=5;
     sectionHeading("LABOUR DETAILS");
-    const labourWidths=[82,25,35,40];
+    const labourWidths=[90,28,38,44];
     tableHeader(["Description","Qty","Rate","Amount"],labourWidths);
     (b.labourItems||[]).forEach(item=>{
       drawTableRow([
@@ -636,7 +636,7 @@ function createBillPDF(b){
 
   // Same maroon / gold / pale-gold Thank You panel as Quotation.
   const footerHeight=31;
-  if(y+footerHeight+8>pageH-14)addPage();
+  if(y+footerHeight+8>pageH-6)addPage();
   y+=8;
   doc.setFillColor(...colors.maroon);
   doc.rect(left,y,width,footerHeight,"F");
