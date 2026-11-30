@@ -1,6 +1,6 @@
 {
-  "name": "DARYAEE ENTERPRISES Billing",
-  "short_name": "DARYAEE Bill",
+  "name": "DARYAEE ENTERPRISES App",
+  "short_name": "DARYAEE App",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f8f5",

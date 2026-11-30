@@ -451,3 +451,8 @@ button:hover {
     padding-left: 0;
   }
 }
+
+
+.brand-logo{width:58px;height:58px;object-fit:contain;flex-shrink:0;border-radius:10px;background:#fff}
+.quotation-link{display:inline-block;padding:10px 14px;border:1px solid var(--gold);border-radius:8px;color:var(--white);font-weight:bold;text-decoration:none;background:rgba(255,255,255,.08)}
+@media(max-width:650px){.brand-logo{width:48px;height:48px}.header-actions{flex-wrap:wrap}}

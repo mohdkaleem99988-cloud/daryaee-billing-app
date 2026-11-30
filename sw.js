@@ -1,5 +1,5 @@
 
-const CACHE = "daryaee-billing-v2";
+const CACHE = "daryaee-billing-v3";
 
 const FILES = [
   "./",
@@ -20,7 +20,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith("daryaee-billing-") && key !== CACHE).map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
