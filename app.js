@@ -483,7 +483,7 @@ function createBillPDF(b){
     const rowH=Math.max(9,...cellLines.map(lines=>lines.length*4+4));
     if(y+rowH>276){
       addPage();
-      tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],[12,65,18,20,30,37]);
+      tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],[10,72,16,18,30,36]);
     }
     let x=left;
     values.forEach((value,i)=>{
@@ -512,7 +512,7 @@ function createBillPDF(b){
     doc.text(lines,left,y);
     y+=lines.length*4.5+1.5;
   }
-  function amountLine(label,value,bold=false){
+  function pdfMoney(value){\n    return "Rs. "+Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});\n  }\n  function amountLine(label,value,bold=false){
     ensureSpace(7);
     doc.setTextColor(...colors.ink);
     doc.setFont("helvetica",bold?"bold":"normal");
@@ -566,7 +566,7 @@ function createBillPDF(b){
   y+=3;
 
   sectionHeading("ITEMS & SERVICES");
-  const colWidths=[12,65,18,20,30,37];
+  const colWidths=[10,72,16,18,30,36];
   tableHeader(["Sr","Material / Description","Qty","Unit","Rate","Amount"],colWidths);
   (b.items||[]).forEach((item,index)=>{
     drawTableRow([
@@ -574,8 +574,8 @@ function createBillPDF(b){
       item.name||"-",
       String(item.qty??0),
       item.unit||"-",
-      "₹"+Number(item.rate||0).toFixed(2),
-      "₹"+(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)
+      pdfMoney(item.rate),
+      pdfMoney(Number(item.qty||0)*Number(item.rate||0))
     ],colWidths,["center","left","center","center","right","right"]);
   });
 
@@ -586,10 +586,10 @@ function createBillPDF(b){
   const balance=Number(b.balanceDue??(total-advance));
   y+=8;
   ensureSpace(43);
-  amountLine("Subtotal","₹"+subtotal.toFixed(2));
-  amountLine("GST ("+(b.gstMode==="ON"?b.gstRate+"%":"OFF")+")","₹"+gstAmount.toFixed(2));
-  amountLine("Labour Total","₹"+Number(b.labourTotal||0).toFixed(2));
-  amountLine("Other Charges","₹"+Number(b.otherCharges||0).toFixed(2));
+  amountLine("Subtotal",pdfMoney(subtotal));
+  amountLine("GST ("+(b.gstMode==="ON"?b.gstRate+"%":"OFF")+")",pdfMoney(gstAmount));
+  amountLine("Labour Total",pdfMoney(b.labourTotal));
+  amountLine("Other Charges",pdfMoney(b.otherCharges));
 
   ensureSpace(14);
   doc.setFillColor(...colors.navy);
@@ -599,10 +599,10 @@ function createBillPDF(b){
   doc.setFont("helvetica","bold");
   doc.setFontSize(11);
   text("GRAND TOTAL",left+4,y+6.3);
-  text("₹"+total.toFixed(2),right-4,y+6.3,{align:"right"});
+  text(pdfMoney(total),right-4,y+6.3,{align:"right"});
   y+=16;
-  amountLine("Advance Paid","₹"+advance.toFixed(2));
-  amountLine("Balance Due","₹"+balance.toFixed(2),true);
+  amountLine("Advance Paid",pdfMoney(advance));
+  amountLine("Balance Due",pdfMoney(balance),true);
 
   if(b.labourEnabled&&(b.labourItems||[]).length){
     y+=5;
@@ -613,8 +613,8 @@ function createBillPDF(b){
       drawTableRow([
         item.description||"Labour",
         String(item.qty??0),
-        "₹"+Number(item.rate||0).toFixed(2),
-        "₹"+(Number(item.qty||0)*Number(item.rate||0)).toFixed(2)
+        pdfMoney(item.rate),
+        pdfMoney(Number(item.qty||0)*Number(item.rate||0))
       ],labourWidths,["left","center","right","right"]);
     });
   }
