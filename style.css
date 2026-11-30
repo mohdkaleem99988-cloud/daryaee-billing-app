@@ -506,3 +506,24 @@ th{background:linear-gradient(45deg,#082B4C 0%,#164D75 48%,#B4232F 100%)!importa
 /* Header: stone grey background with dark-gold text */
 .top{background:#D6D3D1!important;color:#8A6626!important}
 .top h1,.top p,.top b,.top strong,.top span,.top a,.top .brand-info *,.top .brand *{color:#8A6626!important;-webkit-text-fill-color:#8A6626!important;background:none!important}
+
+
+/* FINAL: Wine Maroon and bright metallic-gold branding */
+.top,.footer,footer{background:#7A3038!important}
+.top{color:#fff!important}
+.top .brand-info h1,.footer strong,#footerBusinessName{
+  background:linear-gradient(180deg,#FFFCE0 0%,#F8DE70 12%,#D4AF37 27%,#FFF8C5 43%,#E2BE45 58%,#D4AF37 76%,#FFE991 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  text-shadow:0 0 2px rgba(255,238,150,.75),0 0 8px rgba(212,175,55,.65);
+  font-weight:900!important;letter-spacing:.5px;
+}
+.top .brand-info h1{font-size:clamp(20px,4vw,29px)!important}
+.footer strong,#footerBusinessName{font-size:23px!important}
+.top .brand-info p,.top .header-label,.top .quotation-link{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+@media(max-width:650px){
+  .top .brand-info h1{font-size:21px!important}
+  .footer strong,#footerBusinessName{font-size:21px!important}
+}
