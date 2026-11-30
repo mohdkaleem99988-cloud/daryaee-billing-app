@@ -187,11 +187,12 @@ function getBillCalculation(subtotal){
   const customGst=Number($("customGst").value)||0;
   const gstRate=gstRateValue==="CUSTOM"?customGst:Number(gstRateValue);
   const gstAmount=gstMode==="ON"?subtotal*gstRate/100:0;
-  const total=subtotal+gstAmount;
+  const otherCharges=Math.max(0,Number($("otherCharges").value)||0);
+  const total=subtotal+gstAmount+otherCharges;
   const advancePaid=Math.max(0,Number($("advancePaid").value)||0);
 
   return{
-    gstMode,gstRate,customGst,gstAmount,total,advancePaid,
+    gstMode,gstRate,customGst,gstAmount,otherCharges,total,advancePaid,
     balanceDue:total-advancePaid
   };
 }
@@ -211,6 +212,7 @@ function calculate(){
 
   $("subTotal").textContent=money(subtotal);
   $("gstAmount").textContent=money(bill.gstAmount);
+  $("otherChargesAmount").textContent=money(bill.otherCharges);
   $("grandTotal").textContent=money(bill.total);
   $("balanceDue").textContent=money(bill.balanceDue);
 
@@ -229,6 +231,12 @@ function collect(){
     customerName:$("customerName").value.trim(),
     customerPhone:$("customerPhone").value.trim(),
     customerAddress:$("customerAddress").value.trim(),
+    labourEnabled:$("labourToggle").checked,
+    labourDetails:$("labourDetails").value.trim(),
+    chargesEnabled:$("chargesToggle").checked,
+    otherCharges:Math.max(0,Number($("otherCharges").value)||0),
+    termsEnabled:$("termsToggle").checked,
+    paymentTerms:$("paymentTerms").value.trim(),
     items,subtotal,
     ...getBillCalculation(subtotal),
     savedAt:new Date().toISOString()
@@ -297,6 +305,13 @@ function loadBill(id){
   $("customerName").value=b.customerName;
   $("customerPhone").value=b.customerPhone;
   $("customerAddress").value=b.customerAddress;
+  $("labourToggle").checked=Boolean(b.labourEnabled??b.labourDetails);
+  $("labourDetails").value=b.labourDetails||"";
+  $("chargesToggle").checked=Boolean(b.chargesEnabled??(Number(b.otherCharges)>0));
+  $("otherCharges").value=Number(b.otherCharges)||0;
+  $("termsToggle").checked=Boolean(b.termsEnabled??b.paymentTerms);
+  $("paymentTerms").value=b.paymentTerms||"";
+  updateOptionalVisibility();
 
   $("gstMode").value=b.gstMode||"OFF";
   $("gstRate").value=b.gstRate
@@ -374,7 +389,7 @@ function createBillPDF(b){
     doc.text(String(t??"-"),x,yy,options);
   }
 
-  doc.setTextColor(8,42,75);
+  doc.setTextColor(55,57,60);
   doc.setFont("helvetica","bold");
   doc.setFontSize(19);
   addText(settings.businessName,left,y);
@@ -403,7 +418,7 @@ function createBillPDF(b){
   doc.line(left,y,right,y);
 
   y+=10;
-  doc.setTextColor(8,42,75);
+  doc.setTextColor(55,57,60);
   doc.setFont("helvetica","bold");
   doc.setFontSize(14);
   addText("BILL",left,y);
@@ -427,7 +442,7 @@ function createBillPDF(b){
 
   const xNo=14,xMaterial=27,xQty=112,xUnit=130,xRate=151,xAmount=194;
 
-  doc.setFillColor(8,42,75);
+  doc.setFillColor(55,57,60);
   doc.rect(left,y-5,182,9,"F");
   doc.setTextColor(255,255,255);
   doc.setFont("helvetica","bold");
@@ -490,8 +505,11 @@ function createBillPDF(b){
     right,y,{align:"right"}
   );
 
+  y+=7;
+  addText("Other Charges: INR "+Number(b.otherCharges||0).toFixed(2),right,y,{align:"right"});
+
   y+=9;
-  doc.setFillColor(8,42,75);
+  doc.setFillColor(55,57,60);
   doc.rect(105,y-6,91,11,"F");
 
   doc.setTextColor(255,255,255);
@@ -510,14 +528,40 @@ function createBillPDF(b){
   doc.setFont("helvetica","bold");
   addText("Balance Due: INR "+balance.toFixed(2),right,y,{align:"right"});
 
-  y+=18;
-  checkPage(10);
+  y+=12;
+  if(b.labourEnabled&&b.labourDetails){
+    checkPage(18);
+    doc.setTextColor(55,57,60);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    addText("LABOUR DETAILS",left,y);
+    y+=6;
+    doc.setFont("helvetica","normal");
+    const labourLines=doc.splitTextToSize(b.labourDetails,180);
+    checkPage(labourLines.length*5+5);
+    doc.text(labourLines,left,y);
+    y+=labourLines.length*5+5;
+  }
+  if(b.termsEnabled&&b.paymentTerms){
+    checkPage(18);
+    doc.setTextColor(55,57,60);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    addText("PAYMENT TERMS",left,y);
+    y+=6;
+    doc.setFont("helvetica","normal");
+    const termsLines=doc.splitTextToSize(b.paymentTerms,180);
+    checkPage(termsLines.length*5+5);
+    doc.text(termsLines,left,y);
+    y+=termsLines.length*5+5;
+  }
 
+  y+=8;
+  checkPage(10);
   doc.setFont("helvetica","normal");
   doc.setFontSize(9);
   doc.setTextColor(100,100,100);
-
-  addText("Thank you for your business!",left,y);
+  addText("THANK YOU FOR CHOOSING DARYAEE ENTERPRISES",left,y);
 
   return doc;
 }
@@ -591,6 +635,13 @@ function newBill(){
   $("customerName").value="";
   $("customerPhone").value="";
   $("customerAddress").value="";
+  $("labourToggle").checked=false;
+  $("labourDetails").value="";
+  $("chargesToggle").checked=false;
+  $("otherCharges").value="0";
+  $("termsToggle").checked=false;
+  $("paymentTerms").value="";
+  updateOptionalVisibility();
 
   $("gstMode").value=settings.gstMode;
   $("gstRate").value=settings.gstRate;
@@ -615,6 +666,16 @@ $("gstMode").addEventListener("change",calculate);
 $("gstRate").addEventListener("change",calculate);
 $("customGst").addEventListener("input",calculate);
 $("advancePaid").addEventListener("input",calculate);
+$("otherCharges").addEventListener("input",calculate);
+
+function updateOptionalVisibility(){
+  $("labourDetailsWrap").hidden=!$("labourToggle").checked;
+  $("otherChargesWrap").hidden=!$("chargesToggle").checked;
+  $("paymentTermsWrap").hidden=!$("termsToggle").checked;
+}
+["labourToggle","chargesToggle","termsToggle"].forEach(id=>{
+  $(id).addEventListener("change",updateOptionalVisibility);
+});
 
 $("addRow").addEventListener("click",()=>addRow());
 $("saveBill").addEventListener("click",save);
