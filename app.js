@@ -736,6 +736,7 @@ $("refreshHistory").addEventListener("click",renderHistory);
 
 updateBusinessDisplay();
 fillSettingsForm();
+fillMasterSettings();
 newBill();
 renderHistory();
 
