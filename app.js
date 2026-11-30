@@ -445,14 +445,32 @@ function createBillPDF(b){
     doc.text(String(t??"-"),x,yy,options);
   }
 
+  // Add the same golden emblem used in the Billing app header.
+  // Convert WEBP to PNG because jsPDF reliably embeds PNG/JPEG data.
+  const logo=document.querySelector(".brand-logo");
+  const textLeft=left+32;
+  if(logo&&logo.complete&&logo.naturalWidth){
+    try{
+      const canvas=document.createElement("canvas");
+      canvas.width=logo.naturalWidth;
+      canvas.height=logo.naturalHeight;
+      const ctx=canvas.getContext("2d");
+      ctx.drawImage(logo,0,0);
+      const logoPng=canvas.toDataURL("image/png");
+      doc.addImage(logoPng,"PNG",left,y-10,25,25);
+    }catch(error){
+      console.warn("Bill PDF logo could not be embedded:",error);
+    }
+  }
+
   doc.setTextColor(55,57,60);
   doc.setFont("helvetica","bold");
   doc.setFontSize(19);
-  addText(settings.businessName,left,y);
+  addText(settings.businessName,textLeft,y);
 
   y+=8;
   doc.setFontSize(11);
-  addText(settings.tagline,left,y);
+  addText(settings.tagline,textLeft,y);
 
   y+=7;
   doc.setTextColor(60,60,60);
@@ -462,13 +480,13 @@ function createBillPDF(b){
   addText(
     "Primary: "+settings.primaryPhone+
     " | Secondary: "+settings.secondaryPhone,
-    left,y
+    textLeft,y
   );
 
   y+=5;
-  addText("Email: "+settings.email,left,y);
+  addText("Email: "+settings.email,textLeft,y);
 
-  y+=5;
+  y+=7;
   doc.setDrawColor(190,150,65);
   doc.setLineWidth(.8);
   doc.line(left,y,right,y);
