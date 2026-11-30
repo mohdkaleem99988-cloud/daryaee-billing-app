@@ -187,7 +187,9 @@ function getBillCalculation(subtotal){
   const customGst=Number($("customGst").value)||0;
   const gstRate=gstRateValue==="CUSTOM"?customGst:Number(gstRateValue);
   const gstAmount=gstMode==="ON"?subtotal*gstRate/100:0;
-  const otherCharges=Math.max(0,Number($("otherCharges").value)||0);
+  const otherCharges=$("chargesToggle").checked
+    ?Math.max(0,Number($("otherCharges").value)||0)
+    :0;
   const total=subtotal+gstAmount+otherCharges;
   const advancePaid=Math.max(0,Number($("advancePaid").value)||0);
 
@@ -234,7 +236,9 @@ function collect(){
     labourEnabled:$("labourToggle").checked,
     labourDetails:$("labourDetails").value.trim(),
     chargesEnabled:$("chargesToggle").checked,
-    otherCharges:Math.max(0,Number($("otherCharges").value)||0),
+    otherCharges:$("chargesToggle").checked
+      ?Math.max(0,Number($("otherCharges").value)||0)
+      :0,
     termsEnabled:$("termsToggle").checked,
     paymentTerms:$("paymentTerms").value.trim(),
     items,subtotal,
@@ -674,7 +678,10 @@ function updateOptionalVisibility(){
   $("paymentTermsWrap").hidden=!$("termsToggle").checked;
 }
 ["labourToggle","chargesToggle","termsToggle"].forEach(id=>{
-  $(id).addEventListener("change",updateOptionalVisibility);
+  $(id).addEventListener("change",()=>{
+    updateOptionalVisibility();
+    calculate();
+  });
 });
 
 $("addRow").addEventListener("click",()=>addRow());
