@@ -47,3 +47,15 @@ footer strong,#footerName{font-size:23px!important}
   .top h1{font-size:21px!important}
   footer strong,#footerName{font-size:21px!important}
 }
+
+/* Final refinement: enforce maroon header, larger emblem and footer-matched contractor highlight */
+.top{background:#7A3038!important;color:#fff!important}
+.brand-logo{width:88px!important;height:88px!important;object-fit:contain!important}
+.top .brand b{
+  background:linear-gradient(90deg,#082B4C 0%,#FBF5B7 48%,#082B4C 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  font-weight:900!important;text-shadow:0 1px 2px rgba(0,0,0,.2);
+}
+.top .brand p,.top .head-actions span,.top .navlink{color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media(max-width:650px){.brand-logo{width:68px!important;height:68px!important}}
